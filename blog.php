@@ -29,17 +29,39 @@ $total_pages = ceil($total_posts / $posts_per_page);
      crossorigin="anonymous"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display&family=Times+New+Roman&display=swap" rel="stylesheet">
+     <link href='https://fonts.googleapis.com/css?family=Agbalumo' rel='stylesheet'>
+    <link rel="icon" type="image/png" href="images/favv.png">
     <title>Blog - Closet Culture</title>
     <meta name="description" content="Discover the latest in Kenyan fashion, styling tips, brand interviews, and fashion trends on the Closet Culture blog.">
     <style>
-        body {
-            font-family: 'Arial', sans-serif;
+         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@400;500;700&display=swap');
+        
+        :root {
+            --burgundy: #800707;
+            --burgundy-dark: #5a0505;
+            --burgundy-light: #a30909;
+            --cream: #fef8f4;
+            --cream-dark: #fce4e4;
+            --soft-pink: #ffd4d4;
+            --charcoal: #2a2a2a;
+            --shadow-soft: 0 4px 20px rgba(128, 7, 7, 0.08);
+            --shadow-medium: 0 8px 30px rgba(128, 7, 7, 0.15);
+            --shadow-hard: 0 12px 40px rgba(128, 7, 7, 0.25);
+        }
+        
+        * {
             margin: 0;
             padding: 0;
-            background-color: #f2f2f2;
-            color: #333;
+            box-sizing: border-box;
         }
-
+        
+        body {
+            font-family: 'Times New Roman', serif;
+            background: var(--cream);
+            color: var(--charcoal);
+            overflow-x: hidden;
+        }
         /* Filter Section */
         .filter-section {
             max-width: 1200px;
@@ -302,7 +324,7 @@ $total_pages = ceil($total_posts / $posts_per_page);
                 <?php while ($row = $result->fetch_assoc()): ?>
                     <div class="blog-card" onclick="window.location.href='view_blog.php?id=<?php echo $row['id']; ?>'">
                         <?php if ($row['image']): ?>
-                            <img src="uploads/<?php echo htmlspecialchars($row['image']); ?>" 
+                            <img src="blogimages/<?php echo htmlspecialchars($row['image']); ?>" 
                                  alt="<?php echo htmlspecialchars($row['title']); ?>" 
                                  class="blog-card-image">
                         <?php else: ?>

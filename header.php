@@ -225,7 +225,6 @@
         <nav class="nav">
             <ul class="nav-links">
                 <li><a href="index.php">Home</a></li>
-                <li><a href="marketplace.php">Shop</a></li>
                 <li><a href="brands.php">Brands</a></li>
                 <li><a href="blog.php">Stories</a></li>
             </ul>

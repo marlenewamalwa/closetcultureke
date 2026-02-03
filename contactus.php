@@ -8,13 +8,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Contact Us - Closet Culture</title>
     <style>
-        /* General styles */
-        body {
-            font-family: Times New Roman;
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@400;500;700&display=swap');
+        
+        :root {
+            --burgundy: #800707;
+            --burgundy-dark: #5a0505;
+            --burgundy-light: #a30909;
+            --cream: #fef8f4;
+            --cream-dark: #fce4e4;
+            --soft-pink: #ffd4d4;
+            --charcoal: #2a2a2a;
+            --shadow-soft: 0 4px 20px rgba(128, 7, 7, 0.08);
+            --shadow-medium: 0 8px 30px rgba(128, 7, 7, 0.15);
+            --shadow-hard: 0 12px 40px rgba(128, 7, 7, 0.25);
+        }
+        
+        * {
             margin: 0;
             padding: 0;
-            line-height: 1.6;
-            color: #333;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Times New Roman', serif;
+            background: var(--cream);
+            color: var(--charcoal);
+            overflow-x: hidden;
         }
 
         h1, h2, h3 {
@@ -138,16 +157,6 @@ footer p {
         <p><strong>Address:</strong> Nairobi, Kenya</p>
     </div>
 </div>
-<footer>
-        <p>&copy; 2025 Closet Culture. All rights reserved.</p>
-        <nav>
-            <ul>
-                <li><a href="privacypolicy.php">Privacy Policy</a></li>
-                <li><a href="terms.php">Terms & Conditions</a></li>
-                <li><a href="contactus.php">Contact Us</a></li>
-            </ul>
-        </nav>
-    </footer>
     
     <script>
 document.addEventListener("DOMContentLoaded", function () {
@@ -162,4 +171,5 @@ document.addEventListener("DOMContentLoaded", function () {
 
 </script>
 </body>
+<?php include 'footer.php'; ?>
 </html>

@@ -55,12 +55,12 @@
         <div class="footer-section links">
             <h3>Quick Links</h3>
             <ul>
-                <li><a href="/services">Services</a></li>
-                <li><a href="/contactus">Contact Us</a></li>
-                <li><a href="/about">About Us</a></li>
-                <li><a href="/terms">Terms & Conditions</a></li>
-                <li><a href="/privacypolicy">Privacy Policy</a></li>
-                <li><a href="/faq">FAQs</a></li>
+                <li><a href="services.php">Services</a></li>
+                <li><a href="contactus.php">Contact Us</a></li>
+                <li><a href="aboutus.php">About Us</a></li>
+                <li><a href="terms.php">Terms & Conditions</a></li>
+                <li><a href="privacypolicy.php">Privacy Policy</a></li>
+                <li><a href="faq.php">FAQs</a></li>
             </ul>
         </div>
         <div class="footer-section follow-us">

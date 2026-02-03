@@ -3,28 +3,11 @@
 session_start();
 // Include the database connection
 include 'db.php'; // Make sure to adjust the path if needed
-// Fetch latest 4 active products
-$product_sql = "SELECT 
-            products.id, 
-            products.name, 
-            products.price, 
-            products.image_path, 
-            products.product_condition, 
-            products.status, 
-            users.username AS seller_name 
-        FROM products 
-        JOIN users ON products.seller_id = users.id 
-        WHERE products.status = 'available' AND users.id != 1 
-        ORDER BY products.id DESC 
-        LIMIT 4";
 
-$product_result = $conn->query($product_sql);
-if (!$product_result) {
-    die("Query failed: " . $conn->error);
-}
-
-
-
+//fetch brands by category 
+$category_query = "SELECT * FROM brands ORDER BY id DESC LIMIT 6";
+$brands = mysqli_query($conn, $category_query);
+ 
 // Fetch Testimonials
 $testimonial_query = "SELECT * FROM testimonials LIMIT 3";
 $testimonials = mysqli_query($conn, $testimonial_query);
@@ -58,7 +41,8 @@ include 'header.php';
     <meta name="p:domain_verify" content="ca7c6eeb7be6989a6315a2c99704c008"/>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href='https://fonts.googleapis.com/css?family=Agbalumo' rel='stylesheet'>
+      <link href="https://fonts.googleapis.com/css2?family=Playfair+Display&family=Times+New+Roman&display=swap" rel="stylesheet">
+     <link href='https://fonts.googleapis.com/css?family=Agbalumo' rel='stylesheet'>
     <link rel="icon" type="image/png" href="images/favv.png">
     <title>Closet Culture - Home</title>
     <script async defer src="https://assets.pinterest.com/js/pinit.js"></script>
@@ -85,7 +69,7 @@ include 'header.php';
         }
         
         body {
-            font-family: 'Roboto', sans-serif;
+            font-family: 'Times New Roman', serif;
             background: var(--cream);
             color: var(--charcoal);
             overflow-x: hidden;
@@ -99,9 +83,7 @@ include 'header.php';
             align-items: center;
             justify-content: center;
             background: 
-                linear-gradient(135deg, rgba(128, 7, 7, 0.88) 0%, rgba(90, 5, 5, 0.75) 100%),
-                url('https://images.unsplash.com/photo-1512436991641-6745cdb1723f?fit=crop&w=1350&q=80') center center/cover no-repeat;
-            color: #fff;
+                url('images/closet-hero.jpg') no-repeat center center/cover;
             text-align: center;
             overflow: hidden;
         }
@@ -125,18 +107,6 @@ include 'header.php';
             animation: grain 8s steps(10) infinite;
         }
         
-        @keyframes grain {
-            0%, 100% { transform: translate(0, 0); }
-            10% { transform: translate(-5%, -10%); }
-            20% { transform: translate(-15%, 5%); }
-            30% { transform: translate(7%, -25%); }
-            40% { transform: translate(-5%, 25%); }
-            50% { transform: translate(-15%, 10%); }
-            60% { transform: translate(15%, 0%); }
-            70% { transform: translate(0%, 15%); }
-            80% { transform: translate(3%, 25%); }
-            90% { transform: translate(-10%, 10%); }
-        }
         
         .hero-content {
             position: relative;
@@ -165,6 +135,7 @@ include 'header.php';
             letter-spacing: -0.02em;
             line-height: 1.1;
             margin-bottom: 2.5rem;
+            color: white;
             text-shadow: 0 4px 30px rgba(0,0,0,0.5);
             animation: fadeInUp 1s ease-out 0.2s both;
         }
@@ -209,254 +180,77 @@ include 'header.php';
             transform: translateY(-3px) scale(1.02);
             box-shadow: 0 12px 35px rgba(0,0,0,0.3);
         }
+ .popular-brands {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: linear-gradient(180deg, #fff5f5 0%, #fce4e4 100%);
+    }
+.popular-brands h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    color: var(--burgundy);
+    margin-bottom: 1rem;
+    letter-spacing: -0.02em;
+}
+/* The track that holds the slides */
+.brands-list {
+    display: flex;
+    overflow-x: auto;         /* Allows horizontal scrolling */
+    scroll-snap-type: x mandatory; /* Forces "snapping" effect */
+    gap: 20px;                /* Space between slides */
+    padding: 20px 0;
+    scrollbar-width: none;    /* Hides scrollbar on Firefox */
+}
 
-        /* Category Section - Dynamic Card Grid */
-        .shop-by-category {
-            padding: 5rem 2rem;
-            background: linear-gradient(180deg, var(--cream) 0%, white 100%);
-            position: relative;
-        }
-        
-        .shop-by-category h2 {
-            font-family: 'Playfair Display', serif;
-            text-align: center;
-            margin-bottom: 3rem;
-            font-size: clamp(2rem, 4vw, 3rem);
-            font-weight: 700;
-            color: var(--burgundy);
-            letter-spacing: -0.02em;
-            position: relative;
-            display: inline-block;
-            left: 50%;
-            transform: translateX(-50%);
-        }
-        
-        .shop-by-category h2::after {
-            content: '';
-            position: absolute;
-            bottom: -12px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 60px;
-            height: 4px;
-            background: var(--burgundy);
-            border-radius: 2px;
-        }
-        
-        .slider-container {
-            position: relative;
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-        
-        .category-slider {
-            display: flex;
-            gap: 1.5rem;
-            overflow-x: auto;
-            scroll-behavior: smooth;
-            padding: 1rem 0.5rem 2rem;
-            scrollbar-width: thin;
-            scrollbar-color: var(--burgundy) var(--cream-dark);
-        }
-        
-        .category-slider::-webkit-scrollbar {
-            height: 8px;
-        }
-        
-        .category-slider::-webkit-scrollbar-track {
-            background: var(--cream-dark);
-            border-radius: 10px;
-        }
-        
-        .category-slider::-webkit-scrollbar-thumb {
-            background: var(--burgundy);
-            border-radius: 10px;
-        }
-        
-        .category-card {
-            min-width: 220px;
-            background: white;
-            border-radius: 16px;
-            overflow: hidden;
-            box-shadow: var(--shadow-soft);
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            text-decoration: none;
-            color: var(--charcoal);
-            position: relative;
-        }
-        
-        .category-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: linear-gradient(135deg, rgba(128, 7, 7, 0) 0%, rgba(128, 7, 7, 0.15) 100%);
-            opacity: 0;
-            transition: opacity 0.4s;
-            z-index: 1;
-        }
-        
-        .category-card:hover::before {
-            opacity: 1;
-        }
-        
-        .category-card:hover {
-            transform: translateY(-8px) scale(1.02);
-            box-shadow: var(--shadow-hard);
-        }
-        
-        .category-card img {
-            width: 100%;
-            height: 160px;
-            object-fit: cover;
-            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        
-        .category-card:hover img {
-            transform: scale(1.1);
-        }
-        
-        .category-card span {
-            display: block;
-            padding: 1.2rem;
-            font-weight: 600;
-            font-size: 1.05rem;
-            text-align: center;
-            position: relative;
-            z-index: 2;
-            transition: color 0.3s;
-        }
-        
-        .category-card:hover span {
-            color: var(--burgundy);
-        }
+.brands-list::-webkit-scrollbar {
+    display: none;            /* Hides scrollbar on Chrome/Safari */
+}
 
-        /* Latest Section - Masonry-inspired Grid */
-        .latest-section {
-            background: white;
-            padding: 5rem 2rem;
-            position: relative;
+/* Individual Slide Styling */
+.brand-item {
+    flex: 0 0 200px;          /* This sets the "small" slide width */
+    scroll-snap-align: center; /* Ensures the slide snaps to center */
+    text-align: center;
+    background: #f9f9f9;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.brand-item img {
+    max-width: 100%;
+    height: 200px;
+    display: block;
+    margin: 0 auto 10px;
+}
+.brandbtn {
+    display: inline-block;
+    margin-top: 20px;
+    background-color: white;
+    color: var(--burgundy);
+    padding: 12px 24px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 700;
+    transition: background-color 0.3s, transform 0.3s;
+}
+.btn:hover {
+            background: var(--cream);
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.3);
         }
-        
-        .latest-section::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, var(--burgundy), transparent);
-        }
-        
-        .latest-section h2 {
-            font-family: 'Playfair Display', serif;
-            text-align: center;
-            margin-bottom: 3.5rem;
-            font-size: clamp(2rem, 4vw, 3rem);
-            font-weight: 700;
-            color: var(--burgundy);
-            letter-spacing: -0.02em;
-        }
-        
-        .product-list {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 2rem;
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 1rem;
-        }
-        
-        .product-card {
-            background: white;
-            border-radius: 20px;
-            overflow: hidden;
-            box-shadow: var(--shadow-soft);
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            border: 1px solid rgba(128, 7, 7, 0.08);
-            animation: fadeInScale 0.6s ease-out both;
-        }
-        
-        .product-card:nth-child(1) { animation-delay: 0.1s; }
-        .product-card:nth-child(2) { animation-delay: 0.2s; }
-        .product-card:nth-child(3) { animation-delay: 0.3s; }
-        .product-card:nth-child(4) { animation-delay: 0.4s; }
-        
-        @keyframes fadeInScale {
-            from {
-                opacity: 0;
-                transform: scale(0.9);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
-        
-        .product-card:hover {
-            transform: translateY(-12px);
-            box-shadow: var(--shadow-hard);
-            border-color: var(--burgundy);
-        }
-        
-        .product-card img {
-            width: 100%;
-            height: 300px;
-            object-fit: cover;
-            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        
-        .product-card:hover img {
-            transform: scale(1.08);
-        }
-        
-        .product-card > div {
-            padding: 1.8rem;
-        }
-        
-        .product-card h3 {
-            font-family: 'Playfair Display', serif;
-            font-size: 1.4rem;
-            font-weight: 600;
-            margin-bottom: 1rem;
-            color: var(--charcoal);
-        }
-        
-        .product-card p {
-            margin: 0.5rem 0;
-            color: #666;
-            font-size: 0.95rem;
-            line-height: 1.6;
-        }
-        
-        .product-card p strong {
-            color: var(--burgundy);
-            font-weight: 600;
-        }
-        
-        .product-btn {
-            display: inline-block;
-            background: var(--burgundy);
-            color: white;
-            text-align: center;
-            padding: 0.9rem 1.8rem;
-            border-radius: 50px;
-            text-decoration: none;
-            font-size: 0.95rem;
-            font-weight: 600;
-            margin-top: 1.2rem;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        
-        .product-btn:hover {
-            background: var(--burgundy-dark);
-            transform: translateX(4px);
-            box-shadow: -4px 4px 12px rgba(128, 7, 7, 0.3);
-        }
+.view-all-btn {
+    display: inline-block;
+    margin-top: 20px;
+    background-color: var(--burgundy);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 700;
+    transition: background-color 0.3s, transform 0.3s;
+}
 
         /* CTA Section - Bold Statement */
         .cta-container {
@@ -569,7 +363,7 @@ include 'header.php';
             width: 90%;
             max-width: 700px;
             background: linear-gradient(135deg, var(--cream-dark) 0%, #fff5f5 100%);
-            padding: 3rem;
+            padding: 3rem 2rem;
             border-radius: 25px;
             box-shadow: var(--shadow-medium);
             margin: 4rem auto;
@@ -687,72 +481,29 @@ include 'header.php';
     <section class="hero">
     <div class="hero-content">
         <h1>Connect Through Style</h1>
-        <a href="/addproduct" class="btn">Discover Kenyan Brands</a>
-        <a href="/sellguide" class="btn">Sell Items</a>
+        <a href="brands.php" class="btn">Discover Kenyan Brands</a>
+</section>
+ <section class="popular-brands">
+    <h2>Popular Brands</h2>
+    <div class="brands-list">
+        <?php while ($brand = $brands->fetch_assoc()): ?>
+            <div class="brand-item">
+                <?php echo "<img src='uploads/logos/" . htmlspecialchars($brand['logo']) . "' alt='Brand Logo'>"; ?>
+                <h3><?php echo htmlspecialchars($brand['name']); ?></h3>
+                <?php echo "<a href='brand-detail.php?id=" . htmlspecialchars($brand['id']) . "' class='brandbtn'>View Details</a>"; ?>
+            </div>
+        <?php endwhile; ?>
+    </div>
+    <div>
+        <a href="brands.php" class="view-all-btn">View All Brands</a>
     </div>
 </section>
-
-<section class="shop-by-category">
-  <h2>Shop by Category</h2>
-  <div class="slider-container">
-    
-    <div class="category-slider" id="categorySlider">
-    <?php
-      require 'db.php'; // Include database connection
-
-      // Fetch categories
-      $category_sql = "SELECT * FROM product_categories";
-$category_result = $conn->query($category_sql);
-
-     if ($category_result && $category_result->num_rows > 0) {
-          while ($row = $category_result->fetch_assoc()) {
-              $image = !empty($row['image_path']) ? $row['image_path'] : 'uploads/icon.jpg';
-              echo '<a href="marketplace.php?category=' . $row['id'] . '" class="category-card">';
-              echo '<img src="' . htmlspecialchars($image) . '" alt="' . htmlspecialchars($row['name']) . '">';
-              echo '<span>' . htmlspecialchars($row['name']) . '</span>';
-              echo '</a>';
-          }
-      } else {
-          echo "<p>No categories found.</p>";
-      }
-      $conn->close();
-    ?>
-    </div>
-    
-  </div>
-   
-</section>
-
-
-<section class="latest-section">
-    <h2>Latest on Closet Culture</h2>
-    <div class="product-list">
-        <?php if ($product_result && $product_result->num_rows > 0): ?>
-    <?php while ($row = $product_result->fetch_assoc()): ?>
-
-                <div class="product-card">
-                    <img src="<?php echo htmlspecialchars($row['image_path']); ?>" alt="<?php echo htmlspecialchars($row['name']); ?>">
-                    <div>
-                        <h3><?php echo htmlspecialchars($row['name']); ?></h3>
-                        <p><strong>Condition:</strong> <?php echo htmlspecialchars($row['product_condition']); ?></p>
-                        <p><strong>Price:</strong> Ksh<?php echo number_format($row['price']); ?></p>
-                        <p><strong>Seller:</strong> <?php echo htmlspecialchars($row['seller_name']); ?></p>
-                        <a href="viewproduct.php?id=<?php echo $row['id']; ?>" class="product-btn">View Product</a>
-                    </div>
-                </div>
-            <?php endwhile; ?>
-        <?php else: ?>
-            <p>No recent products available.</p>
-        <?php endif; ?>
-    </div>
-</section>
-
 
        <section>
 <div class="cta-container">
-        <div class="cta-heading">Put Your Closet in the Spotlight!</div>
-        <div class="cta-text">Join Closet Culture's directory and showcase your closet to fashion lovers.</div>
-        <a href="addbrand.php" class="cta-button">Add Your Closet</a>
+        <div class="cta-heading">Put Your Brand in the Spotlight!</div>
+        <div class="cta-text">Join Closet Culture's directory and showcase your brand to fashion lovers.</div>
+        <a href="addbrand.php" class="cta-button">Add Your Brand</a>
     </div>
        </section>
     

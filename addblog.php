@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (in_array($cover_image_ext, $allowed_ext)) {
             $cover_image_new_name = uniqid('', true) . '.' . $cover_image_ext;
-            $cover_image_upload_path = 'uploads/' . $cover_image_new_name;
+            $cover_image_upload_path = 'blogimages/' . $cover_image_new_name;
             move_uploaded_file($cover_image_tmp, $cover_image_upload_path);
             $image_path = $cover_image_new_name;
         } else {
@@ -78,6 +78,9 @@ $conn->close();
      crossorigin="anonymous"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display&family=Times+New+Roman&display=swap" rel="stylesheet">
+     <link href='https://fonts.googleapis.com/css?family=Agbalumo' rel='stylesheet'>
+    <link rel="icon" type="image/png" href="images/favv.png">
     <title><?php echo $edit_mode ? 'Edit' : 'Add'; ?> Blog - Closet Culture</title>
     <style>
         /* Form Styling - Add Blog Form */
@@ -224,7 +227,7 @@ tinymce.init({
             <input type="file" name="image" id="image" accept="image/*">
             <?php if ($edit_mode && $image_path): ?>
                 <p>Current Image:</p>
-                <img src="uploads/<?php echo $image_path; ?>" width="100">
+                <img src="blogimages/<?php echo $image_path; ?>" width="100">
             <?php endif; ?>
 
             <label for="category">Category:</label>

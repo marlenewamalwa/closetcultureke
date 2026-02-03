@@ -48,7 +48,6 @@ body {
     background-color:#800707;
     color: white;
     padding: 15px;
-    font-size: 1.2rem;
     cursor: pointer;
     border-radius: 5px;
 }
@@ -58,13 +57,6 @@ body {
     background-color: #fff;
     border: 1px solid #eee;
     border-radius: 5px;
-}
-
-footer {
-    text-align: center;
-    padding: 15px;
-    background-color: #800707;
-    color: #fff;
 }
 
     </style>
@@ -136,9 +128,6 @@ footer {
             </div>
         </div>
     </section>
-
-    <footer>
-        <p>&copy; 2025 Closet Culture. All Rights Reserved.</p>
-    </footer>
 </body>
+<?php include 'footer.php'; ?>
 </html>

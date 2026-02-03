@@ -5,9 +5,11 @@ session_start();
 
 // Check if the user is logged in
 $isLoggedIn = isset($_SESSION['user_id']);
-$userProducts = [];
-$brandsResult = null; // Initialize to avoid errors
+$username = 'Guest';
+$profilePicture = 'default-profile.png'; // Make sure this file exists
+$bio = '';
 $subscription = '';
+$brandsResult = null;
 
 if ($isLoggedIn) {
     $userId = $_SESSION['user_id'];
@@ -20,61 +22,15 @@ if ($isLoggedIn) {
     $stmt->fetch();
     $stmt->close();
 
-    // Default values for logged in user
-    $bio = !empty($bio) ? $bio : 'No bio available.';
-    $profilePicture = (!empty($profilePicture) && file_exists($profilePicture)) ? $profilePicture : 'uploads/icon.jpg';
-
-    // 2. Fetch Brands (Closets)
-    $brandQuery = "SELECT name, description, logo FROM brands WHERE user_id = ?";
-    $brandStmt = $conn->prepare($brandQuery);
-    $brandStmt->bind_param("i", $userId);
-    $brandStmt->execute();
-    $brandsResult = $brandStmt->get_result();
-
-    // 3. Pagination & Products logic
-    $productsPerPage = 2; 
-    $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
-    $offset = ($page - 1) * $productsPerPage;
-
-    // Fetch total products count
-    $countStmt = $conn->prepare("SELECT COUNT(*) FROM products WHERE seller_id = ?");
-    $countStmt->bind_param("i", $userId);
-    $countStmt->execute();
-    $countStmt->bind_result($totalProducts);
-    $countStmt->fetch();
-    $countStmt->close();
-
-    $totalPages = ceil($totalProducts / $productsPerPage);
-
-    // Fetch products
-    $prodStmt = $conn->prepare("SELECT id, name, product_condition, price, image_path, status FROM products WHERE seller_id = ? LIMIT ?, ?");
-    $prodStmt->bind_param("iii", $userId, $offset, $productsPerPage);
-    $prodStmt->execute();
-    $prodStmt->bind_result($productId, $productName, $productCondition, $productPrice, $productImage, $productStatus);
-
-    while ($prodStmt->fetch()) {
-        $userProducts[] = [
-            'id' => $productId,
-            'name' => $productName,
-            'product_condition' => $productCondition,
-            'price' => $productPrice,
-            'image' => !empty($productImage) ? $productImage : 'uploads/default-product.jpg',
-            'status' => $productStatus
-        ];
-    }
-    $prodStmt->close();
-
-} else {
-    // Guest User Defaults
-    $username = 'Guest';
-    $profilePicture = 'uploads/icon.jpg';
-    $bio = 'Please log in to view or edit your profile.';
-    $subscription = '';
-    $userProducts = [];
-    $brandsResult = null;
-}
-
-include 'header.php';   
+    // 2. Fetch user's "Closets" (Brands) - Added this missing logic
+    $stmt = $conn->prepare("SELECT name, description, logo FROM brands WHERE user_id = ?");
+    $stmt->bind_param("i", $userId);
+    $stmt->execute();
+    $brandsResult = $stmt->get_result();
+    // Note: Do not close $stmt here if you need to use $brandsResult later in some MySQLi configurations, 
+    // but with get_result() it is generally safe.
+} 
+include 'header.php';
 ?>
 
 <!DOCTYPE html>
@@ -94,11 +50,9 @@ include 'header.php';
         }
         .profile-container img { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 3px solid #800707; }
         .profile-container h1, .products-container h2 { color: #800707; text-align: center; }
-        .product-card { display: flex; background: #fff; border-radius: 15px; box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1); align-items: center; margin-bottom: 20px; padding: 10px; }
-        .product-card img { max-width: 100px; border-radius: 10px; }
-        .product-info { flex-grow: 3; margin-left: 15px; }
         .btn { display: inline-block; background-color: #800707; color: white; text-decoration: none; padding: 10px 15px; border-radius: 8px; font-weight: bold; margin-top: 5px; cursor: pointer; border:none; }
         .btn:hover { background-color: #600505; transform: scale(1.02); }
+        .btn-container { margin-top: 20px; }
         footer { background-color: #800707; color: #fff; padding: 30px 20px; text-align: center; margin-top: 50px; }
         .footer-content { display: flex; justify-content: space-around; flex-wrap: wrap; }
         .footer-section ul { list-style: none; padding: 0; }
@@ -108,9 +62,9 @@ include 'header.php';
 <body>
 
     <div class="profile-container" style="text-align: center;">
-        <img src="<?php echo htmlspecialchars($profilePicture); ?>" alt="Profile Picture">
+        <img src="<?php echo htmlspecialchars($profilePicture ?: 'images/default-user.png'); ?>" alt="Profile Picture">
         <h1><?php echo htmlspecialchars($username); ?></h1>
-        <p><?php echo htmlspecialchars($bio); ?></p>
+        <p><?php echo htmlspecialchars($bio ?: 'No bio available.'); ?></p>
         
         <?php if ($subscription === 'premium'): ?>
             <p style="color: gold; font-weight: bold;">⭐ Premium Subscriber</p>
@@ -118,7 +72,6 @@ include 'header.php';
 
         <div class="btn-container">
             <?php if ($isLoggedIn): ?>
-                <a href="/addbrand" class="btn">Add My Closet</a>
                 <a href="editprofile.php" class="btn">Edit Profile</a>
                 <a href="inbox.php" class="btn">View Inbox</a>
                 <a href="logout.php" class="btn">Logout</a>
@@ -130,7 +83,7 @@ include 'header.php';
 
     <?php if ($isLoggedIn): ?>
         <div class="products-container">
-            <h2>My Closets</h2>
+            <h2>My Brands</h2>
             <?php if ($brandsResult && $brandsResult->num_rows > 0): ?>
                 <?php while ($brand = $brandsResult->fetch_assoc()): ?>
                     <div style="border-bottom: 1px solid #ddd; padding: 10px 0; display: flex; align-items: center;">
@@ -142,42 +95,10 @@ include 'header.php';
                     </div>
                 <?php endwhile; ?>
             <?php else: ?>
-                <p style="text-align: center;">You have not added any closets yet.</p>
+                <p style="text-align: center;">You have not added any brands yet.</p>
             <?php endif; ?>
             <div style="text-align: center; margin-top: 15px;">
-                <a href="/addbrand" class="btn">Add Closet</a>
-            </div>
-        </div>
-
-        <div class="products-container">
-            <h2>My Products</h2>
-            <?php if (!empty($userProducts)): ?>
-                <?php foreach ($userProducts as $product): ?>
-                    <div class="product-card">
-                        <img src="<?php echo htmlspecialchars($product['image']); ?>" alt="Product">
-                        <div class="product-info">
-                            <h3><?php echo htmlspecialchars($product['name']); ?></h3>
-                            <p><strong>Price:</strong> Ksh <?php echo number_format($product['price'], 2); ?></p>
-                            <p><strong>Status:</strong> <?php echo ucfirst($product['status']); ?></p>
-                            <a href="editproduct.php?id=<?php echo $product['id']; ?>" class="btn">Edit</a>
-                        </div>
-                    </div>
-                <?php endforeach; ?>
-
-                <div style="text-align: center;">
-                    <?php if ($page > 1): ?>
-                        <a href="profile.php?page=<?php echo $page - 1; ?>" class="btn">Previous</a>
-                    <?php endif; ?>
-                    <?php if ($page < $totalPages): ?>
-                        <a href="profile.php?page=<?php echo $page + 1; ?>" class="btn">Next</a>
-                    <?php endif; ?>
-                </div>
-            <?php else: ?>
-                <p style="text-align: center;">No products listed yet.</p>
-            <?php endif; ?>
-            
-            <div style="text-align: center; margin-top: 15px;">
-                <a href="/addproduct" class="btn">Add Product</a>
+                <a href="addbrand.php" class="btn">Add Brand</a>
             </div>
         </div>
     <?php endif; ?>
@@ -197,7 +118,7 @@ include 'header.php';
             </div>
         </div>
         <div class="footer-bottom">
-            <p>&copy; 2025 Closet Culture. All rights reserved.</p>
+            <p>&copy; <?php echo date("Y"); ?> Closet Culture. All rights reserved.</p>
         </div>
     </footer>
 </body>

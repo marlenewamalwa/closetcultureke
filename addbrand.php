@@ -88,16 +88,38 @@ $conn->close();
      crossorigin="anonymous"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display&family=Times+New+Roman&display=swap" rel="stylesheet">
+     <link href='https://fonts.googleapis.com/css?family=Agbalumo' rel='stylesheet'>
+    <link rel="icon" type="image/png" href="images/favv.png">
     <title>List Your Brand - Closet Culture</title>
       <style>
 
-        /* Add Brand Page Styling */
-        body {
-            font-family: 'Arial', sans-serif;
+         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@400;500;700&display=swap');
+        
+        :root {
+            --burgundy: #800707;
+            --burgundy-dark: #5a0505;
+            --burgundy-light: #a30909;
+            --cream: #fef8f4;
+            --cream-dark: #fce4e4;
+            --soft-pink: #ffd4d4;
+            --charcoal: #2a2a2a;
+            --shadow-soft: 0 4px 20px rgba(128, 7, 7, 0.08);
+            --shadow-medium: 0 8px 30px rgba(128, 7, 7, 0.15);
+            --shadow-hard: 0 12px 40px rgba(128, 7, 7, 0.25);
+        }
+        
+        * {
             margin: 0;
             padding: 0;
-            background-color: #f2f2f2;
-            color: #333;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Times New Roman', serif;
+            background: var(--cream);
+            color: var(--charcoal);
+            overflow-x: hidden;
         }
         /* Style the category section */
 label[for="category"] {
@@ -208,7 +230,7 @@ input[type="checkbox"]:hover {
     <?php if (isset($_GET['status']) && $_GET['status'] === 'success') echo "<p class='success'>Brand submitted successfully!</p>"; ?>
     
     <form action="addbrand.php" method="POST" enctype="multipart/form-data">
-        <label for="name">Closet Name:</label>
+        <label for="name">Brand Name:</label>
         <input type="text" name="name" id="name" required>
 
         <label for="description">Description:</label>
