@@ -2,29 +2,24 @@
 // Start the session
 session_start();
 // Include the database connection
-include 'db.php'; // Make sure to adjust the path if needed
+include 'db.php';
 
-//fetch brands by category 
 $category_query = "SELECT * FROM brands ORDER BY id DESC LIMIT 6";
 $brands = mysqli_query($conn, $category_query);
  
-// Fetch Testimonials
 $testimonial_query = "SELECT * FROM testimonials LIMIT 3";
 $testimonials = mysqli_query($conn, $testimonial_query);
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $suggestion = trim($_POST['suggestion']);
-
     if (!empty($suggestion)) {
         $stmt = $conn->prepare("INSERT INTO suggestions (content) VALUES (?)");
         $stmt->bind_param("s", $suggestion);
-
         if ($stmt->execute()) {
             echo "Suggestion submitted successfully!";
         } else {
             echo "Error submitting suggestion.";
         }
-
         $stmt->close();
     } else {
         echo "Please enter a suggestion.";
@@ -36,19 +31,15 @@ include 'header.php';
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4223257272637019"
-     crossorigin="anonymous"></script>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4223257272637019" crossorigin="anonymous"></script>
     <meta name="p:domain_verify" content="ca7c6eeb7be6989a6315a2c99704c008"/>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <link href="https://fonts.googleapis.com/css2?family=Playfair+Display&family=Times+New+Roman&display=swap" rel="stylesheet">
-     <link href='https://fonts.googleapis.com/css?family=Agbalumo' rel='stylesheet'>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" href="images/favv.png">
     <title>Closet Culture - Home</title>
     <script async defer src="https://assets.pinterest.com/js/pinit.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@400;500;700&display=swap');
-        
         :root {
             --burgundy: #800707;
             --burgundy-dark: #5a0505;
@@ -56,475 +47,714 @@ include 'header.php';
             --cream: #fef8f4;
             --cream-dark: #fce4e4;
             --soft-pink: #ffd4d4;
-            --charcoal: #2a2a2a;
-            --shadow-soft: 0 4px 20px rgba(128, 7, 7, 0.08);
-            --shadow-medium: 0 8px 30px rgba(128, 7, 7, 0.15);
-            --shadow-hard: 0 12px 40px rgba(128, 7, 7, 0.25);
+            --charcoal: #1a1a1a;
+            --mid-grey: #6b6b6b;
+            --light-grey: #f2f2f2;
+            --border: rgba(128, 7, 7, 0.12);
         }
-        
-        * {
+
+        *, *::before, *::after {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-        
+
+        html { scroll-behavior: smooth; }
+
         body {
-            font-family: 'Times New Roman', serif;
+            font-family: 'Outfit', sans-serif;
             background: var(--cream);
             color: var(--charcoal);
             overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
 
-        /* Hero Section - Editorial Magazine Style */
+        /* ── HERO ──────────────────────────────── */
         .hero {
             position: relative;
-            min-height: 92vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: 
-                url('images/closet-hero.jpg') no-repeat center center/cover;
-            text-align: center;
+            height: 95vh;
+            min-height: 600px;
+            display: grid;
+            place-items: center;
             overflow: hidden;
         }
-        
-        .hero::before {
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background: url('images/closet-hero.jpg') center center / cover no-repeat;
+        }
+
+        .hero-bg::after {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: 
-                repeating-linear-gradient(
-                    0deg,
-                    transparent,
-                    transparent 2px,
-                    rgba(255, 255, 255, 0.03) 2px,
-                    rgba(255, 255, 255, 0.03) 4px
-                );
-            pointer-events: none;
-            animation: grain 8s steps(10) infinite;
+            inset: 0;
+            background: linear-gradient(
+                160deg,
+                rgba(10, 0, 0, 0.62) 0%,
+                rgba(90, 5, 5, 0.45) 50%,
+                rgba(10, 0, 0, 0.70) 100%
+            );
         }
-        
-        
+
         .hero-content {
             position: relative;
             z-index: 2;
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 3rem;
-            animation: fadeInUp 1s ease-out;
+            text-align: center;
+            padding: 2rem;
+            max-width: 780px;
+            animation: riseIn 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
-        
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+
+        @keyframes riseIn {
+            from { opacity: 0; transform: translateY(36px); }
+            to   { opacity: 1; transform: translateY(0); }
         }
-        
-        .hero-content h1 {
-            font-family: 'Playfair Display', serif;
-            font-size: clamp(2.5rem, 6vw, 4.5rem);
-            font-weight: 900;
-            letter-spacing: -0.02em;
-            line-height: 1.1;
-            margin-bottom: 2.5rem;
-            color: white;
-            text-shadow: 0 4px 30px rgba(0,0,0,0.5);
-            animation: fadeInUp 1s ease-out 0.2s both;
-        }
-        
-        .btn {
+
+        .hero-eyebrow {
             display: inline-block;
-            background: white;
-            color: var(--burgundy);
-            font-family: 'DM Sans', sans-serif;
-            font-weight: 700;
-            font-size: 1rem;
-            padding: 1.2rem 2.8rem;
-            margin: 0.6rem;
-            border-radius: 50px;
-            text-decoration: none;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 0.25em;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: var(--shadow-medium);
+            color: rgba(255, 255, 255, 0.65);
+            margin-bottom: 1.4rem;
+            animation: riseIn 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+        }
+
+        .hero-content h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(3rem, 7.5vw, 5.5rem);
+            font-weight: 300;
+            line-height: 1.05;
+            letter-spacing: -0.01em;
+            color: #fff;
+            margin-bottom: 2.4rem;
+            animation: riseIn 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+        }
+
+        .hero-content h1 em {
+            font-style: italic;
+            font-weight: 300;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: riseIn 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #fff;
+            color: var(--burgundy);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.82rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            padding: 0.95rem 2.2rem;
+            border-radius: 2px;
+            text-decoration: none;
+            transition: background 0.25s, color 0.25s, transform 0.25s, box-shadow 0.25s;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.18);
+        }
+
+        .btn-primary:hover {
+            background: var(--cream);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.28);
+        }
+
+        .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: transparent;
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 500;
+            font-size: 0.82rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            padding: 0.95rem 2.2rem;
+            border-radius: 2px;
+            border: 1px solid rgba(255,255,255,0.45);
+            text-decoration: none;
+            transition: background 0.25s, border-color 0.25s, transform 0.25s;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.12);
+            border-color: rgba(255,255,255,0.8);
+            transform: translateY(-2px);
+        }
+
+        /* Hero scroll indicator */
+        .hero-scroll {
+            position: absolute;
+            bottom: 2.2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            color: rgba(255,255,255,0.5);
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            font-family: 'Outfit', sans-serif;
+            animation: riseIn 1s ease 0.8s both;
+        }
+
+        .scroll-line {
+            width: 1px;
+            height: 38px;
+            background: rgba(255,255,255,0.3);
             position: relative;
             overflow: hidden;
-            animation: fadeInUp 1s ease-out 0.4s both;
         }
-        
-        .btn::before {
+
+        .scroll-line::after {
+            content: '';
+            position: absolute;
+            top: -100%;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.7);
+            animation: scrollDrop 2s ease-in-out infinite;
+        }
+
+        @keyframes scrollDrop {
+            0%   { top: -100%; }
+            100% { top: 100%; }
+        }
+
+        /* ── SECTION SHARED ────────────────────── */
+        .section-label {
+            display: inline-block;
+            font-size: 0.68rem;
+            font-weight: 500;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--burgundy);
+            margin-bottom: 0.75rem;
+        }
+
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 400;
+            color: var(--charcoal);
+            line-height: 1.15;
+            letter-spacing: -0.01em;
+        }
+
+        .section-title em {
+            font-style: italic;
+            color: var(--burgundy);
+        }
+
+        /* ── POPULAR BRANDS ────────────────────── */
+        .popular-brands {
+            padding: 6rem 0 5rem;
+            background: linear-gradient(180deg, #fff5f5 0%, var(--cream-dark) 100%);
+            overflow: hidden;
+        }
+
+        .popular-brands .section-header {
+            text-align: center;
+            padding: 0 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .brands-track-wrapper {
+            position: relative;
+        }
+
+        .brands-track-wrapper::before,
+        .brands-track-wrapper::after {
             content: '';
             position: absolute;
             top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
-            transition: left 0.5s;
+            bottom: 0;
+            width: 80px;
+            z-index: 2;
+            pointer-events: none;
         }
-        
-        .btn:hover::before {
-            left: 100%;
+
+        .brands-track-wrapper::before {
+            left: 0;
+            background: linear-gradient(to right, #fff0f0, transparent);
         }
-        
-        .btn:hover {
-            background: var(--cream);
-            transform: translateY(-3px) scale(1.02);
-            box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+
+        .brands-track-wrapper::after {
+            right: 0;
+            background: linear-gradient(to left, #fce4e4, transparent);
         }
- .popular-brands {
-    text-align: center;
-    padding: 4rem 2rem;
-    background: linear-gradient(180deg, #fff5f5 0%, #fce4e4 100%);
-    }
-.popular-brands h2 {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(2rem, 4vw, 3rem);
-    font-weight: 700;
-    color: var(--burgundy);
-    margin-bottom: 1rem;
-    letter-spacing: -0.02em;
-}
-/* The track that holds the slides */
-.brands-list {
-    display: flex;
-    overflow-x: auto;         /* Allows horizontal scrolling */
-    scroll-snap-type: x mandatory; /* Forces "snapping" effect */
-    gap: 20px;                /* Space between slides */
-    padding: 20px 0;
-    scrollbar-width: none;    /* Hides scrollbar on Firefox */
-}
 
-.brands-list::-webkit-scrollbar {
-    display: none;            /* Hides scrollbar on Chrome/Safari */
-}
-
-/* Individual Slide Styling */
-.brand-item {
-    flex: 0 0 200px;          /* This sets the "small" slide width */
-    scroll-snap-align: center; /* Ensures the slide snaps to center */
-    text-align: center;
-    background: #f9f9f9;
-    padding: 15px;
-    border-radius: 8px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-}
-
-.brand-item img {
-    max-width: 100%;
-    height: 200px;
-    display: block;
-    margin: 0 auto 10px;
-}
-.brandbtn {
-    display: inline-block;
-    margin-top: 20px;
-    background-color: white;
-    color: var(--burgundy);
-    padding: 12px 24px;
-    border-radius: 50px;
-    text-decoration: none;
-    font-weight: 700;
-    transition: background-color 0.3s, transform 0.3s;
-}
-.btn:hover {
-            background: var(--cream);
-            transform: translateY(-3px) scale(1.02);
-            box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+        .brands-list {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            gap: 1.25rem;
+            padding: 0.5rem 4rem 1.5rem;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
         }
-.view-all-btn {
-    display: inline-block;
-    margin-top: 20px;
-    background-color: var(--burgundy);
-    color: white;
-    padding: 12px 24px;
-    border-radius: 50px;
-    text-decoration: none;
-    font-weight: 700;
-    transition: background-color 0.3s, transform 0.3s;
-}
 
-        /* CTA Section - Bold Statement */
-        .cta-container {
-            background: linear-gradient(135deg, var(--burgundy) 0%, var(--burgundy-dark) 100%);
-            padding: 5rem 3rem;
-            border-radius: 30px;
-            box-shadow: var(--shadow-hard);
-            max-width: 900px;
-            margin: 4rem auto;
+        .brands-list::-webkit-scrollbar { display: none; }
+
+        .brand-item {
+            flex: 0 0 210px;
+            scroll-snap-align: start;
+            background: #fff;
+            border-radius: 4px;
+            padding: 1.5rem 1rem 1.25rem;
             text-align: center;
+            border: 1px solid var(--border);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.3s;
             position: relative;
             overflow: hidden;
         }
-        
-        .cta-container::before {
+
+        .brand-item::before {
             content: '';
             position: absolute;
-            top: -50%;
-            right: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
-            animation: rotateBg 20s linear infinite;
-        }
-        
-        @keyframes rotateBg {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-        
-        .cta-heading {
-            font-family: 'Playfair Display', serif;
-            font-size: clamp(1.8rem, 4vw, 2.8rem);
-            font-weight: 700;
-            margin-bottom: 1rem;
-            color: #fff;
-            position: relative;
-            z-index: 1;
-        }
-        
-        .cta-text {
-            font-size: 1.15rem;
-            color: rgba(255, 255, 255, 0.95);
-            margin-bottom: 2.5rem;
-            line-height: 1.6;
-            position: relative;
-            z-index: 1;
-        }
-        
-        .cta-button {
-            background: white;
-            color: var(--burgundy);
-            font-size: 1.1rem;
-            font-weight: 700;
-            padding: 1.2rem 3rem;
-            border: none;
-            border-radius: 50px;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-block;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            position: relative;
-            z-index: 1;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
-        }
-        
-        .cta-button:hover {
-            background: var(--cream);
-            transform: translateY(-4px) scale(1.05);
-            box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--burgundy);
+            transform: scaleX(0);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        /* Lookbook Section - Gallery Feel */
-        .lookbook-section {
-            text-align: center;
-            padding: 5rem 2rem;
-            background: linear-gradient(180deg, white 0%, var(--cream) 100%);
-        }
-        
-        .lookbook-section h1 {
-            font-family: 'Playfair Display', serif;
-            font-size: clamp(2rem, 4vw, 3rem);
-            font-weight: 700;
-            color: var(--burgundy);
-            margin-bottom: 1rem;
-            letter-spacing: -0.02em;
-        }
-        
-        .lookbook-section p {
-            font-size: 1.15rem;
-            color: #666;
-            max-width: 600px;
-            margin: 0 auto 3rem;
-            line-height: 1.7;
-        }
-        
-        .pinterest-widget {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-            border-radius: 20px;
-            box-shadow: var(--shadow-medium);
+        .brand-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 16px 40px rgba(128, 7, 7, 0.12);
+            border-color: rgba(128, 7, 7, 0.2);
         }
 
-        /* Suggestion Box - Friendly & Inviting */
-        .suggestion-box {
-            width: 90%;
-            max-width: 700px;
-            background: linear-gradient(135deg, var(--cream-dark) 0%, #fff5f5 100%);
-            padding: 3rem 2rem;
-            border-radius: 25px;
-            box-shadow: var(--shadow-medium);
-            margin: 4rem auto;
-            text-align: center;
-            border: 2px solid rgba(128, 7, 7, 0.1);
-        }
-        
-        .suggestion-box h2 {
-            font-family: 'Playfair Display', serif;
-            color: var(--burgundy);
-            margin-bottom: 1.5rem;
-            font-size: 2rem;
-            font-weight: 700;
-        }
-        
-        .suggestion-box textarea {
+        .brand-item:hover::before { transform: scaleX(1); }
+
+        .brand-item img {
             width: 100%;
-            height: 120px;
-            border: 2px solid var(--burgundy);
-            border-radius: 15px;
-            padding: 1.2rem;
-            font-size: 1rem;
-            font-family: 'DM Sans', sans-serif;
-            transition: all 0.3s;
-            resize: vertical;
-        }
-        
-        .suggestion-box textarea:focus {
-            outline: none;
-            border-color: var(--burgundy-light);
-            box-shadow: 0 0 0 4px rgba(128, 7, 7, 0.1);
-        }
-        
-        .suggestion-box .btn {
-            margin-top: 1.5rem;
-            background-color: var(--burgundy);
-            color: white;
-            padding: 1.1rem 2.5rem;
-            border-radius: 50px;
-            font-size: 1rem;
-            font-weight: 700;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            cursor: pointer;
-            border: none;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        
-        .suggestion-box .btn:hover {
-            background-color: var(--burgundy-dark);
-            transform: translateY(-3px);
-            box-shadow: 0 8px 25px rgba(128, 7, 7, 0.3);
+            height: 180px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto 1rem;
+            filter: grayscale(15%);
+            transition: filter 0.3s;
         }
 
-        /* Responsive Design */
-        @media (max-width: 768px) {
-            .hero {
-                min-height: 80vh;
-            }
-            
-            .hero-content {
-                padding: 2rem 1.5rem;
-            }
-            
-            .btn {
-                padding: 1rem 2rem;
-                font-size: 0.9rem;
-                margin: 0.4rem;
-            }
-            
-            .shop-by-category,
-            .latest-section,
-            .lookbook-section {
-                padding: 3rem 1rem;
-            }
-            
-            .category-card {
-                min-width: 180px;
-            }
-            
-            .product-list {
-                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-                gap: 1.5rem;
-            }
-            
-            .cta-container {
-                padding: 3rem 2rem;
-                margin: 2rem 1rem;
-                border-radius: 20px;
-            }
-            
-            .suggestion-box {
-                padding: 2rem 1.5rem;
-                margin: 2rem 1rem;
-            }
+        .brand-item:hover img { filter: grayscale(0%); }
+
+        .brand-item h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--charcoal);
+            margin-bottom: 0.9rem;
+            letter-spacing: 0.02em;
         }
-        
+
+        .brand-link {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--burgundy);
+            text-decoration: none;
+            border-bottom: 1px solid var(--burgundy);
+            padding-bottom: 1px;
+            transition: opacity 0.2s;
+        }
+
+        .brand-link:hover { opacity: 0.65; }
+
+        .brands-footer {
+            text-align: center;
+            margin-top: 2.5rem;
+        }
+
+        .view-all-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: var(--burgundy);
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 0.9rem 2.2rem;
+            border-radius: 2px;
+            text-decoration: none;
+            transition: background 0.25s, transform 0.25s, box-shadow 0.25s;
+        }
+
+        .view-all-btn:hover {
+            background: var(--burgundy-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(128, 7, 7, 0.28);
+        }
+
+        .view-all-btn .arrow {
+            font-size: 1rem;
+            transition: transform 0.25s;
+        }
+
+        .view-all-btn:hover .arrow { transform: translateX(4px); }
+
+        /* ── CTA BANNER ────────────────────────── */
+        .cta-section {
+            padding: 5rem 2rem;
+        }
+
+        .cta-container {
+            max-width: 960px;
+            margin: 0 auto;
+            background: var(--burgundy-dark);
+            border-radius: 6px;
+            padding: 4.5rem 4rem;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-container::before {
+            content: 'CC';
+            position: absolute;
+            right: -0.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 18rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.04);
+            line-height: 1;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .cta-text-group { position: relative; z-index: 1; }
+
+        .cta-eyebrow {
+            font-size: 0.68rem;
+            font-weight: 500;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--soft-pink);
+            display: block;
+            margin-bottom: 0.75rem;
+        }
+
+        .cta-heading {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+            font-weight: 300;
+            line-height: 1.2;
+            color: #fff;
+            margin-bottom: 0.75rem;
+        }
+
+        .cta-body {
+            font-size: 0.95rem;
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.75);
+            line-height: 1.65;
+            max-width: 460px;
+        }
+
+        .cta-btn {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            white-space: nowrap;
+            background: #fff;
+            color: var(--burgundy);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 1rem 2.2rem;
+            border-radius: 2px;
+            text-decoration: none;
+            transition: background 0.25s, transform 0.25s, box-shadow 0.25s;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .cta-btn:hover {
+            background: var(--cream);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 32px rgba(0,0,0,0.3);
+        }
+
+        /* ── LOOKBOOK ──────────────────────────── */
+        .lookbook-section {
+            padding: 6rem 2rem;
+            background: #fff;
+        }
+
+        .lookbook-inner {
+            max-width: 880px;
+            margin: 0 auto;
+        }
+
+        .lookbook-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            margin-bottom: 2.5rem;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .lookbook-header p {
+            font-size: 0.95rem;
+            font-weight: 300;
+            color: var(--mid-grey);
+            max-width: 340px;
+            line-height: 1.65;
+        }
+
+        .pinterest-widget {
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        /* ── SUGGESTION ────────────────────────── */
+        .suggestion-section {
+            padding: 5rem 2rem 6rem;
+            background: linear-gradient(180deg, var(--cream) 0%, var(--cream-dark) 100%);
+        }
+
+        .suggestion-inner {
+            max-width: 620px;
+            margin: 0 auto;
+        }
+
+        .suggestion-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .suggestion-header p {
+            margin-top: 0.75rem;
+            font-size: 0.95rem;
+            font-weight: 300;
+            color: var(--mid-grey);
+            line-height: 1.6;
+        }
+
+        .suggestion-card {
+            background: #fff;
+            border-radius: 4px;
+            padding: 2.5rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 30px rgba(128, 7, 7, 0.06);
+        }
+
+        .suggestion-card textarea {
+            width: 100%;
+            height: 130px;
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            padding: 1rem 1.2rem;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 300;
+            color: var(--charcoal);
+            background: var(--cream);
+            transition: border-color 0.25s, box-shadow 0.25s;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .suggestion-card textarea::placeholder { color: #aaa; }
+
+        .suggestion-card textarea:focus {
+            outline: none;
+            border-color: var(--burgundy);
+            box-shadow: 0 0 0 3px rgba(128, 7, 7, 0.08);
+            background: #fff;
+        }
+
+        .suggestion-submit {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 1.25rem;
+        }
+
+        .submit-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--burgundy);
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 0.9rem 2rem;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: background 0.25s, transform 0.25s, box-shadow 0.25s;
+        }
+
+        .submit-btn:hover {
+            background: var(--burgundy-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(128, 7, 7, 0.28);
+        }
+
+        /* ── RESPONSIVE ────────────────────────── */
+        @media (max-width: 768px) {
+            .hero { height: 88vh; }
+
+            .cta-container {
+                grid-template-columns: 1fr;
+                padding: 3rem 2rem;
+                text-align: center;
+                gap: 2rem;
+            }
+
+            .cta-body { max-width: 100%; }
+            .cta-btn { width: 100%; justify-content: center; }
+
+            .lookbook-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .lookbook-header p { max-width: 100%; }
+
+            .suggestion-card { padding: 1.75rem 1.5rem; }
+        }
+
         @media (max-width: 480px) {
-            .category-card {
-                min-width: 150px;
-            }
-            
-            .category-card img {
-                height: 120px;
-            }
-            
-            .product-card img {
-                height: 250px;
-            }
+            .brands-list { padding: 0.5rem 1.5rem 1.5rem; }
+            .brand-item { flex: 0 0 170px; }
+            .hero-actions { flex-direction: column; align-items: center; }
         }
     </style>
 </head>
 <body>
 
-    <section class="hero">
+<!-- ── HERO ──────────────────────────────── -->
+<section class="hero">
+    <div class="hero-bg"></div>
     <div class="hero-content">
-        <h1>Connect Through Style</h1>
-        <a href="brands.php" class="btn">Discover Kenyan Brands</a>
-</section>
- <section class="popular-brands">
-    <h2>Popular Brands</h2>
-    <div class="brands-list">
-        <?php while ($brand = $brands->fetch_assoc()): ?>
-            <div class="brand-item">
-                <?php echo "<img src='uploads/logos/" . htmlspecialchars($brand['logo']) . "' alt='Brand Logo'>"; ?>
-                <h3><?php echo htmlspecialchars($brand['name']); ?></h3>
-                <?php echo "<a href='brand-detail.php?id=" . htmlspecialchars($brand['id']) . "' class='brandbtn'>View Details</a>"; ?>
-            </div>
-        <?php endwhile; ?>
+        <span class="hero-eyebrow">Kenya's Fashion Community</span>
+        <h1>Connect Through <em>Style</em></h1>
+        <div class="hero-actions">
+            <a href="brands.php" class="btn-primary">Discover Kenyan Brands</a>
+            <a href="addbrand.php" class="btn-outline">Add Your Brand</a>
+        </div>
     </div>
-    <div>
-        <a href="brands.php" class="view-all-btn">View All Brands</a>
+    <div class="hero-scroll">
+        <div class="scroll-line"></div>
+        <span>Scroll</span>
     </div>
 </section>
 
-       <section>
-<div class="cta-container">
-        <div class="cta-heading">Put Your Brand in the Spotlight!</div>
-        <div class="cta-text">Join Closet Culture's directory and showcase your brand to fashion lovers.</div>
-        <a href="addbrand.php" class="cta-button">Add Your Brand</a>
+<!-- ── POPULAR BRANDS ────────────────────── -->
+<section class="popular-brands">
+    <div class="section-header">
+        <span class="section-label">Featured</span>
+        <h2 class="section-title">Popular <em>Brands</em></h2>
     </div>
-       </section>
-    
+    <div class="brands-track-wrapper">
+        <div class="brands-list">
+            <?php while ($brand = $brands->fetch_assoc()): ?>
+                <div class="brand-item">
+                    <img src="uploads/logos/<?= htmlspecialchars($brand['logo']) ?>" alt="<?= htmlspecialchars($brand['name']) ?> logo">
+                    <h3><?= htmlspecialchars($brand['name']) ?></h3>
+                    <a href="brand-detail.php?id=<?= htmlspecialchars($brand['id']) ?>" class="brand-link">View Details</a>
+                </div>
+            <?php endwhile; ?>
+        </div>
+    </div>
+    <div class="brands-footer">
+        <a href="brands.php" class="view-all-btn">
+            All Brands <span class="arrow">→</span>
+        </a>
+    </div>
+</section>
 
+<!-- ── CTA BANNER ────────────────────────── -->
+<section class="cta-section">
+    <div class="cta-container">
+        <div class="cta-text-group">
+            <span class="cta-eyebrow">Grow With Us</span>
+            <h2 class="cta-heading">Put Your Brand in the Spotlight</h2>
+            <p class="cta-body">Join Closet Culture's directory and showcase your brand to fashion lovers across Kenya.</p>
+        </div>
+        <a href="addbrand.php" class="cta-btn">
+            Add Your Brand <span>→</span>
+        </a>
+    </div>
+</section>
+
+<!-- ── LOOKBOOK ──────────────────────────── -->
 <section class="lookbook-section">
-            <h1>Our Pinterest Lookbook</h1>
-            <p>Explore our curated fashion inspirations directly from Pinterest. Stay inspired!</p>
-            <div class="pinterest-widget">
-                <a data-pin-do="embedBoard" data-pin-board-width="800" data-pin-scale-height="200"
-                   data-pin-scale-width="80" href="https://www.pinterest.com/ClosetCulture/lookbook/">
-                </a>
+    <div class="lookbook-inner">
+        <div class="lookbook-header">
+            <div>
+                <span class="section-label">Inspiration</span>
+                <h2 class="section-title">Pinterest <em>Lookbook</em></h2>
             </div>
-        </section>
+            <p>Curated fashion inspirations to keep your style fresh and inspired.</p>
+        </div>
+        <div class="pinterest-widget">
+            <a data-pin-do="embedBoard" data-pin-board-width="800" data-pin-scale-height="200"
+               data-pin-scale-width="80" href="https://www.pinterest.com/ClosetCulture/lookbook/">
+            </a>
+        </div>
+    </div>
+</section>
 
- <div class="suggestion-box">
-    <h2>Have a Suggestion?</h2>
-    <form action="submit_suggestion.php" method="POST">
-        <textarea name="suggestion" placeholder="Write your suggestion or feedback here..." required></textarea>
-        <button type="submit" class="btn">Submit</button>
-    </form>
-</div>
+<!-- ── SUGGESTION ────────────────────────── -->
+<section class="suggestion-section">
+    <div class="suggestion-inner">
+        <div class="suggestion-header">
+            <span class="section-label">Your Voice</span>
+            <h2 class="section-title">Have a <em>Suggestion?</em></h2>
+            <p>We'd love to hear from you. Share your ideas and help shape Closet Culture.</p>
+        </div>
+        <div class="suggestion-card">
+            <form action="submit_suggestion.php" method="POST">
+                <textarea name="suggestion" placeholder="Share your thoughts or feedback…" required></textarea>
+                <div class="suggestion-submit">
+                    <button type="submit" class="submit-btn">Submit →</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
 </body>
 <?php include 'footer.php'; ?>
 </html>
