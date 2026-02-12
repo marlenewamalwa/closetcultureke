@@ -1,76 +1,69 @@
 <?php 
-// Start session
 session_start();
-
-// Enable error reporting for debugging
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-include 'db.php'; // Assuming $conn is set in db.php
+include 'db.php'; 
+include 'header.php';
 
-// Fetch all categories
+// Fetch all categories for filter
 $categoryQuery = "SELECT * FROM category";
 $categoryResult = $conn->query($categoryQuery);
 
-// Fetch brands with category name
-$whereClause = "WHERE 1"; // Default to show all brands
+// Base SQL to get brands and their categories
+$sql = "
+    SELECT b.*, GROUP_CONCAT(c.name SEPARATOR ', ') AS category_names
+    FROM brands b
+    LEFT JOIN brand_category bc ON b.id = bc.brand_id
+    LEFT JOIN category c ON bc.category_id = c.id
+";
 
-$sql = "SELECT brands.*, category.name AS category_name 
-        FROM brands 
-        JOIN category ON brands.category = category.id";
-
+// Conditions array
 $conditions = [];
 $params = [];
 $types = "";
 
 // Category Filter
 if (isset($_GET['category']) && $_GET['category'] !== '') {
-    $conditions[] = "brands.category = ?";
+    $conditions[] = "b.id IN (
+        SELECT brand_id FROM brand_category WHERE category_id = ?
+    )";
     $params[] = $_GET['category'];
-    $types .= "i"; // Change to integer since category.id is an integer
+    $types .= "i";
 }
-
 
 // Search Filter
 if (isset($_GET['search']) && $_GET['search'] !== '') {
-    $conditions[] = "brands.name LIKE ?";
+    $conditions[] = "b.name LIKE ?";
     $params[] = "%" . $_GET['search'] . "%";
     $types .= "s";
 }
 
-// Append conditions to SQL query
+// Append conditions
 if (!empty($conditions)) {
     $sql .= " WHERE " . implode(" AND ", $conditions);
 }
 
-$sql .= " ORDER BY brands.name";
+$sql .= " GROUP BY b.id ORDER BY b.name";
 
 $stmt = $conn->prepare($sql);
 
-// Bind parameters dynamically if they exist
+// Bind parameters dynamically
 if (!empty($params)) {
     $stmt->bind_param($types, ...$params);
 }
 
 $stmt->execute();
 $brandsResult = $stmt->get_result();
-
-include 'header.php';
 ?>
-
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4223257272637019"
-     crossorigin="anonymous"></script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display&family=Times+New+Roman&display=swap" rel="stylesheet">
-     <link href='https://fonts.googleapis.com/css?family=Agbalumo' rel='stylesheet'>
-    <link rel="icon" type="image/png" href="images/favv.png">
-    <title>Brands - Closet Culture</title>
-     <style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brands - Closet Culture</title>
+<style>
       @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@400;500;700&display=swap');
         
         :root {
@@ -267,39 +260,36 @@ include 'header.php';
     </style>
 </head>
 <body>
+
 <div class="filter">
     <form method="GET" action="brands.php">
         <label for="category">Filter by Category:</label>
-       <select name="category" id="category" onchange="this.form.submit()">
-    <?php
-    if ($categoryResult && $categoryResult->num_rows > 0) {
-        while ($categoryRow = $categoryResult->fetch_assoc()) {
-            $selected = (isset($_GET['category']) && $_GET['category'] == $categoryRow['id']) ? 'selected' : '';
-            echo "<option value='" . htmlspecialchars($categoryRow['id']) . "' $selected>" . htmlspecialchars($categoryRow['name']) . "</option>";
-        }
-    }
-    ?>
-</select>
+        <select name="category" id="category" onchange="this.form.submit()">
+            <option value="" <?php if (!isset($_GET['category']) || $_GET['category'] === '') echo 'selected'; ?>>All Categories</option>
+            <?php
+            if ($categoryResult && $categoryResult->num_rows > 0) {
+                while ($row = $categoryResult->fetch_assoc()) {
+                    $selected = (isset($_GET['category']) && $_GET['category'] == $row['id']) ? 'selected' : '';
+                    echo "<option value='" . htmlspecialchars($row['id']) . "' $selected>" . htmlspecialchars($row['name']) . "</option>";
+                }
+            }
+            ?>
+        </select>
 
-
-        <input type="text" name="search" id="search" placeholder="search..." value="<?php echo isset($_GET['search']) ? htmlspecialchars($_GET['search']) : ''; ?>" />
-
+        <input type="text" name="search" placeholder="Search..." value="<?php echo isset($_GET['search']) ? htmlspecialchars($_GET['search']) : ''; ?>">
         <button type="submit">Search</button>
     </form>
-</div>
-<div>
-    <a href="addbrand.php" class="btn">Add My Closet</a>
 </div>
 
 <div class="brands-list">
     <?php
     if ($brandsResult && $brandsResult->num_rows > 0) {
-        while ($brandRow = $brandsResult->fetch_assoc()) {
+        while ($brand = $brandsResult->fetch_assoc()) {
             echo "<div class='brand-item'>";
-            echo "<img src='uploads/logos/" . htmlspecialchars($brandRow['logo']) . "' alt='Brand Logo'>";
-            echo "<h3>" . htmlspecialchars($brandRow['name']) . "</h3>";
-            echo "<p><strong>Category:</strong> " . htmlspecialchars($brandRow['category_name']) . "</p>";
-            echo "<a href='brand-detail.php?id=" . htmlspecialchars($brandRow['id']) . "'>View Details</a>";
+            echo "<img src='uploads/logos/" . htmlspecialchars($brand['logo']) . "' alt='Brand Logo'>";
+            echo "<h3>" . htmlspecialchars($brand['name']) . "</h3>";
+            echo "<p><strong>Categories:</strong> " . htmlspecialchars($brand['category_names']) . "</p>";
+            echo "<a href='brand-detail.php?id=" . htmlspecialchars($brand['id']) . "'>View Details</a>";
             echo "</div>";
         }
     } else {
@@ -311,5 +301,4 @@ include 'header.php';
 </body>
 <?php include 'footer.php'; ?>
 </html>
-
 <?php $conn->close(); ?>
