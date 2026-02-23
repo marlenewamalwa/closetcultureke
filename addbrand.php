@@ -16,8 +16,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = trim(mysqli_real_escape_string($conn, $_POST['name']));
     $description = trim(mysqli_real_escape_string($conn, $_POST['description']));
     $website = trim(mysqli_real_escape_string($conn, $_POST['website']));
+    $location_type = in_array($_POST['location_type'], ['physical', 'hybrid', 'online']) ? $_POST['location_type'] : 'online';
+    $stock_type = in_array($_POST['stock_type'], ['new', 'thrift', 'both']) ? $_POST['stock_type'] : 'both';
 
-    // Handle logo upload
+  // Handle logo upload
     $logo_new_name = '';
     if (!empty($_FILES['logo']['name'])) {
         $logo_name = $_FILES['logo']['name'];
@@ -27,8 +29,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (in_array($logo_ext, $allowed_ext)) {
             $logo_new_name = uniqid('logo_', true) . '.' . $logo_ext;
-            $logo_upload_path = 'uploads/logos/' . $logo_new_name;
-            move_uploaded_file($logo_tmp, $logo_upload_path);
+            
+            // USE ABSOLUTE PATHS TO BE SAFE
+            $target_dir = __DIR__ . '/uploads/logos/'; 
+            $logo_upload_path = $target_dir . $logo_new_name;
+
+            // CHECK IF DIRECTORY EXISTS
+            if (!is_dir($target_dir)) {
+                die("Error: The directory $target_dir does not exist.");
+            }
+
+            // ONLY CALL THIS ONCE
+            if (move_uploaded_file($logo_tmp, $logo_upload_path)) {
+                // Success - file is moved
+            } else {
+                // DEBUG SNIPPET HERE
+                echo "Upload Failed! <br>";
+                echo "Error Code: " . $_FILES['logo']['error'] . "<br>";
+                echo "Target Path: " . $logo_upload_path . "<br>";
+                $last_error = error_get_last();
+                echo "Server Error: " . $last_error['message'];
+                exit();
+            }
         } else {
             echo "Invalid logo format. Only JPG, PNG, and GIF are allowed.";
             exit();
@@ -50,10 +72,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit();
     }
 
-    // Insert brand with user_id
-    $sql = "INSERT INTO brands (name, description, website, logo, user_id) VALUES (?, ?, ?, ?, ?)";
+    // Insert brand with user_id, location_type, stock_type
+    $sql = "INSERT INTO brands (name, description, website, logo, user_id, location_type, stock_type) VALUES (?, ?, ?, ?, ?, ?, ?)";
     $stmt = $conn->prepare($sql);
-    $stmt->bind_param("ssssi", $name, $description, $website, $logo_new_name, $user_id);
+    $stmt->bind_param("ssssiss", $name, $description, $website, $logo_new_name, $user_id, $location_type, $stock_type);
 
     if ($stmt->execute()) {
         $brand_id = $stmt->insert_id;
@@ -127,6 +149,46 @@ $conn->close();
         .category-container { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
         .category-container label { font-size: 1rem; color: #333; }
         input[type="checkbox"] { margin-right: 5px; accent-color: #800707; }
+
+        /* Radio pill group */
+        .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-bottom: 1.4rem;
+        }
+        .radio-group input[type="radio"] {
+            display: none;
+            width: auto;
+            margin: 0;
+            padding: 0;
+            border: none;
+        }
+        .radio-group label {
+            display: inline-block;
+            padding: 0.45rem 1.1rem;
+            border: 2px solid #800707;
+            border-radius: 20px;
+            color: #800707;
+            cursor: pointer;
+            font-size: 0.95rem;
+            margin-bottom: 0;
+            transition: background 0.2s, color 0.2s;
+            background: white;
+        }
+        .radio-group input[type="radio"]:checked + label {
+            background-color: #800707;
+            color: white;
+        }
+        .radio-group label:hover {
+            background-color: #f5c6c6;
+        }
+        .field-label {
+            display: block;
+            margin-bottom: 0.6rem;
+            color: #800707;
+            font-weight: bold;
+        }
     </style>
 </head>
 <body>
@@ -144,6 +206,32 @@ $conn->close();
 
         <label for="logo">Upload Logo:</label>
         <input type="file" name="logo" id="logo" accept="image/*" required>
+
+        <!-- Location Type -->
+        <span class="field-label">Location:</span>
+        <div class="radio-group">
+            <input type="radio" name="location_type" id="loc_physical" value="physical" required>
+            <label for="loc_physical">Physical</label>
+
+            <input type="radio" name="location_type" id="loc_hybrid" value="hybrid">
+            <label for="loc_hybrid">Hybrid</label>
+
+            <input type="radio" name="location_type" id="loc_online" value="online" checked>
+            <label for="loc_online">Online Only</label>
+        </div>
+
+        <!-- Stock Type -->
+        <span class="field-label">Stock Type:</span>
+        <div class="radio-group">
+            <input type="radio" name="stock_type" id="stock_new" value="new" required>
+            <label for="stock_new">New</label>
+
+            <input type="radio" name="stock_type" id="stock_thrift" value="thrift">
+            <label for="stock_thrift">Thrift</label>
+
+            <input type="radio" name="stock_type" id="stock_both" value="both" checked>
+            <label for="stock_both">Both</label>
+        </div>
 
         <label>Categories:</label>
         <div class="category-container">

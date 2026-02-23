@@ -56,6 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             --wine: #6B1A1A;
             --gold: #C9A84C;
             --muted: #8A7B6E;
+            --base: #fff;
             --border: rgba(107, 26, 26, 0.15);
         }
 
@@ -93,7 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             position: absolute;
             inset: 0;
             z-index: 0;
-            background-image: url('images/signup.jpg'); /* ← swap filename here */
+            background-image: url('images/signup.jpg'); 
             background-size: cover;
             background-position: center top;
         }
