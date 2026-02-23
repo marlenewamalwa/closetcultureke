@@ -1,4 +1,5 @@
 <?php
+session_start();
 // Database connection
 include 'db.php';
 include 'header.php';
@@ -44,8 +45,6 @@ $total_pages = ceil($total_posts / $posts_per_page);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display&family=Times+New+Roman&display=swap" rel="stylesheet">
-     <link href='https://fonts.googleapis.com/css?family=Agbalumo' rel='stylesheet'>
     <link rel="icon" type="image/png" href="images/favv.png">
     <title>Blog — Closet Culture</title>
     <meta name="description" content="Discover the latest in Kenyan fashion, styling tips, brand interviews, and fashion trends on the Closet Culture blog.">
@@ -640,7 +639,7 @@ $total_pages = ceil($total_posts / $posts_per_page);
             <span>Featured Story</span>
         </div>
 
-        <a class="featured-card" href="view_blog.php?id=<?php echo $featured_post['id']; ?>">
+        <a class="featured-card" href="view_blog?id=<?php echo $featured_post['id']; ?>">
             <div class="featured-image-wrap">
                 <?php if ($featured_post['image']): ?>
                     <img src="blogimages/<?php echo htmlspecialchars($featured_post['image']); ?>"
@@ -673,9 +672,9 @@ $total_pages = ceil($total_posts / $posts_per_page);
     <!-- ─── FILTER SECTION ─── -->
     <div class="filter-section">
         <div class="filter-buttons">
-            <a href="blog.php" class="filter-btn <?php echo !$category_filter ? 'active' : ''; ?>">All Posts</a>
-            <a href="blog.php?category=Post" class="filter-btn <?php echo $category_filter === 'Post' ? 'active' : ''; ?>">Fashion Posts</a>
-            <a href="blog.php?category=Interview" class="filter-btn <?php echo $category_filter === 'Interview' ? 'active' : ''; ?>">Interviews</a>
+            <a href="blog" class="filter-btn <?php echo !$category_filter ? 'active' : ''; ?>">All Posts</a>
+            <a href="blog?category=Post" class="filter-btn <?php echo $category_filter === 'Post' ? 'active' : ''; ?>">Fashion Posts</a>
+            <a href="blog?category=Interview" class="filter-btn <?php echo $category_filter === 'Interview' ? 'active' : ''; ?>">Interviews</a>
         </div>
     </div>
 
@@ -712,7 +711,7 @@ $total_pages = ceil($total_posts / $posts_per_page);
                             </p>
                             <div class="blog-card-meta">
                                 <span class="blog-date"><?php echo date('M d, Y', strtotime($row['created_at'])); ?></span>
-                                <a href="view_blog.php?id=<?php echo $row['id']; ?>" class="read-more">Read More</a>
+                                <a href="view_blog?id=<?php echo $row['id']; ?>" class="read-more">Read More</a>
                             </div>
                         </div>
                     </article>

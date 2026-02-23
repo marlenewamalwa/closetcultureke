@@ -36,7 +36,7 @@ include 'header.php';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/png" href="images/favv.png">
+     <link rel="icon" type="image/png" href="images/fav.png">
     <title>Closet Culture - Home</title>
     <script async defer src="https://assets.pinterest.com/js/pinit.js"></script>
     <style>
@@ -111,18 +111,6 @@ include 'header.php';
             to   { opacity: 1; transform: translateY(0); }
         }
 
-        .hero-eyebrow {
-            display: inline-block;
-            font-family: 'Outfit', sans-serif;
-            font-size: 0.72rem;
-            font-weight: 500;
-            letter-spacing: 0.25em;
-            text-transform: uppercase;
-            color: rgba(255, 255, 255, 0.65);
-            margin-bottom: 1.4rem;
-            animation: riseIn 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
-        }
-
         .hero-content h1 {
             font-family: 'Cormorant Garamond', serif;
             font-size: clamp(3rem, 7.5vw, 5.5rem);
@@ -195,48 +183,6 @@ include 'header.php';
             transform: translateY(-2px);
         }
 
-        /* Hero scroll indicator */
-        .hero-scroll {
-            position: absolute;
-            bottom: 2.2rem;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 2;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.5rem;
-            color: rgba(255,255,255,0.5);
-            font-size: 0.65rem;
-            letter-spacing: 0.2em;
-            text-transform: uppercase;
-            font-family: 'Outfit', sans-serif;
-            animation: riseIn 1s ease 0.8s both;
-        }
-
-        .scroll-line {
-            width: 1px;
-            height: 38px;
-            background: rgba(255,255,255,0.3);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .scroll-line::after {
-            content: '';
-            position: absolute;
-            top: -100%;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(255,255,255,0.7);
-            animation: scrollDrop 2s ease-in-out infinite;
-        }
-
-        @keyframes scrollDrop {
-            0%   { top: -100%; }
-            100% { top: 100%; }
-        }
 
         /* ── SECTION SHARED ────────────────────── */
         .section-label {
@@ -667,16 +613,11 @@ include 'header.php';
 <section class="hero">
     <div class="hero-bg"></div>
     <div class="hero-content">
-        <span class="hero-eyebrow">Kenya's Fashion Community</span>
         <h1>Connect Through <em>Style</em></h1>
         <div class="hero-actions">
             <a href="brands.php" class="btn-primary">Discover Kenyan Brands</a>
             <a href="addbrand.php" class="btn-outline">Add Your Brand</a>
         </div>
-    </div>
-    <div class="hero-scroll">
-        <div class="scroll-line"></div>
-        <span>Scroll</span>
     </div>
 </section>
 

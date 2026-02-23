@@ -1,4 +1,5 @@
 <?php
+session_start();
 // Database connection
 include 'db.php';
 include 'header.php';

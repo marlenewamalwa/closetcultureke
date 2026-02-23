@@ -7,7 +7,7 @@ require 'db.php';
 $client = new Google_Client();
 $client->setClientId('668830589177-tvnclaiada06nsjom44n6bmmeirsr150.apps.googleusercontent.com');
 $client->setClientSecret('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');
-$client->setRedirectUri('http://localhost/cck/google-callback.php');
+$client->setRedirectUri('http://localhost/closetcultureke/google-callback.php');
 
 if (isset($_GET['code'])) {
     // 1. Exchange the authorization code for an access token

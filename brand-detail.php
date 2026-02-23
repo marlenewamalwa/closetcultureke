@@ -1,18 +1,18 @@
 <?php
-// Start the session
 session_start();
-// Database connection
 include 'db.php';
-include 'header.php';
+
 
 $brandFound = false;
 $error_message = "";
+$success_msg = isset($_SESSION['success_msg']) ? $_SESSION['success_msg'] : "";
+unset($_SESSION['success_msg']); // Clear message after displaying
 
-// 1. Fetch brand details using Prepared Statements
+// 1. Initial Brand Fetch
 if (isset($_GET['id']) && !empty($_GET['id'])) {
     $brandId = intval($_GET['id']);
     
-    $stmt = $conn->prepare("SELECT name, description, website, logo FROM brands WHERE id = ?");
+    $stmt = $conn->prepare("SELECT id, name, description, website, logo FROM brands WHERE id = ?");
     $stmt->bind_param("i", $brandId);
     $stmt->execute();
     $brandResult = $stmt->get_result();
@@ -24,20 +24,6 @@ if (isset($_GET['id']) && !empty($_GET['id'])) {
         $website = htmlspecialchars($brand['website']);
         $logo = "uploads/logos/" . htmlspecialchars($brand['logo']);
         $brandFound = true;
-
-        $revStmt = $conn->prepare("SELECT rating, review FROM reviews WHERE brand_id = ? ORDER BY created_at DESC");
-        $revStmt->bind_param("i", $brandId);
-        $revStmt->execute();
-        $reviewResult = $revStmt->get_result();
-
-        // Calculate average rating
-        $avgStmt = $conn->prepare("SELECT AVG(rating) as avg_rating, COUNT(*) as total FROM reviews WHERE brand_id = ?");
-        $avgStmt->bind_param("i", $brandId);
-        $avgStmt->execute();
-        $avgData = $avgStmt->get_result()->fetch_assoc();
-        $avgRating = round($avgData['avg_rating'], 1);
-        $totalReviews = $avgData['total'];
-        $avgStmt->close();
     } else {
         $error_message = "We couldn't find the brand you're looking for.";
     }
@@ -46,26 +32,46 @@ if (isset($_GET['id']) && !empty($_GET['id'])) {
     $error_message = "No brand selected. Please return to the shop.";
 }
 
-// 2. Handle review submission
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['brand_id'])) {
+// 2. Handle Review Submission (PRG Pattern)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['brand_id']) && $brandFound) {
     $postBrandId = intval($_POST['brand_id']);
     $rating = intval($_POST['rating']);
-    $reviewText = $_POST['review'];
+    $reviewText = htmlspecialchars(trim($_POST['review']));
 
-    $insertStmt = $conn->prepare("INSERT INTO reviews (brand_id, rating, review) VALUES (?, ?, ?)");
-    $insertStmt->bind_param("iis", $postBrandId, $rating, $reviewText);
-    
-    if ($insertStmt->execute()) {
-        $success_msg = "Your review has been submitted!";
-        // Refresh reviews
-        $revStmt2 = $conn->prepare("SELECT rating, review FROM reviews WHERE brand_id = ? ORDER BY created_at DESC");
-        $revStmt2->bind_param("i", $brandId);
-        $revStmt2->execute();
-        $reviewResult = $revStmt2->get_result();
+    if ($rating >= 1 && $rating <= 5 && !empty($reviewText)) {
+        $insertStmt = $conn->prepare("INSERT INTO reviews (brand_id, rating, review) VALUES (?, ?, ?)");
+        $insertStmt->bind_param("iis", $postBrandId, $rating, $reviewText);
+        
+        if ($insertStmt->execute()) {
+            $_SESSION['success_msg'] = "Your review has been submitted!";
+            // Redirect to same page to prevent resubmission on refresh
+            header("Location: brand-detail?id=" . $brandId);
+            exit();
+        } else {
+            $error_message = "Error submitting review.";
+        }
+        $insertStmt->close();
     } else {
-        $error_message = "Error submitting review: " . $conn->error;
+        $error_message = "Please provide both a rating and a review.";
     }
-    $insertStmt->close();
+}
+include 'header.php';
+// 3. Fetch Stats and Reviews for Display
+if ($brandFound) {
+    // Stats
+    $avgStmt = $conn->prepare("SELECT AVG(rating) as avg_rating, COUNT(*) as total FROM reviews WHERE brand_id = ?");
+    $avgStmt->bind_param("i", $brandId);
+    $avgStmt->execute();
+    $avgData = $avgStmt->get_result()->fetch_assoc();
+    $avgRating = round($avgData['avg_rating'] ?? 0, 1);
+    $totalReviews = $avgData['total'] ?? 0;
+    $avgStmt->close();
+
+    // Review List
+    $revStmt = $conn->prepare("SELECT rating, review, created_at FROM reviews WHERE brand_id = ? ORDER BY created_at DESC");
+    $revStmt->bind_param("i", $brandId);
+    $revStmt->execute();
+    $reviewResult = $revStmt->get_result();
 }
 ?>
 <!DOCTYPE html>
@@ -161,8 +167,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['brand_id'])) {
             color: rgba(128,7,7,0.22);
         }
 
-        .brand-hero-info {}
-
         .section-label {
             display: flex;
             align-items: center;
@@ -232,7 +236,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['brand_id'])) {
         .rating-number { font-weight: 500; color: var(--charcoal); }
         .rating-count { color: var(--muted); font-size: 0.75rem; }
 
-        /* ─── DIVIDER ─── */
         .divider {
             max-width: 1100px;
             margin: 2.5rem auto;
@@ -244,7 +247,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['brand_id'])) {
             background: linear-gradient(90deg, transparent, rgba(128,7,7,0.15), transparent);
         }
 
-        /* ─── MAIN LAYOUT ─── */
         .brand-body {
             max-width: 1100px;
             margin: 0 auto;
@@ -255,7 +257,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['brand_id'])) {
             align-items: start;
         }
 
-        /* ─── ABOUT CARD ─── */
         .about-card {
             background: var(--white);
             border-radius: var(--card-radius);
@@ -284,7 +285,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['brand_id'])) {
             color: var(--muted);
         }
 
-        /* ─── REVIEWS SECTION ─── */
         .reviews-section {
             animation: fadeUp 0.6s 0.15s ease both;
         }
@@ -293,7 +293,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['brand_id'])) {
             display: flex;
             flex-direction: column;
             gap: 1rem;
-            margin-top: 0;
         }
 
         .review-item {
@@ -331,7 +330,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['brand_id'])) {
         }
         .no-reviews p { color: var(--muted); font-size: 0.9rem; }
 
-        /* ─── REVIEW FORM CARD ─── */
         .form-card {
             background: var(--white);
             border-radius: var(--card-radius);
@@ -374,27 +372,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['brand_id'])) {
             background: var(--cream);
             outline: none;
             transition: var(--transition);
-            -webkit-appearance: none;
-            appearance: none;
         }
-        .form-select {
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23800707' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 0.9rem center;
-            padding-right: 2.2rem;
-        }
+        
         .form-textarea {
             resize: vertical;
             min-height: 110px;
             line-height: 1.6;
         }
-        .form-select:focus,
-        .form-textarea:focus {
-            border-color: var(--burgundy);
-            background: var(--white);
-            box-shadow: 0 0 0 3px rgba(128,7,7,0.07);
-        }
-        .form-textarea::placeholder { color: #bbb; }
 
         .form-submit {
             width: 100%;
@@ -403,8 +387,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['brand_id'])) {
             color: white;
             border: none;
             border-radius: 50px;
-            font-family: 'DM Sans', sans-serif;
-            font-size: 0.85rem;
             font-weight: 500;
             cursor: pointer;
             letter-spacing: 0.04em;
@@ -412,7 +394,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['brand_id'])) {
         }
         .form-submit:hover { background: var(--burgundy-dark); }
 
-        /* ─── ALERTS ─── */
         .alert {
             padding: 0.8rem 1.1rem;
             border-radius: 10px;
@@ -421,18 +402,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['brand_id'])) {
             align-items: center;
             gap: 0.5rem;
         }
-        .alert-success {
-            background: #f0faf4;
-            color: #276749;
-            border: 1px solid #b7e5c9;
-        }
-        .alert-error {
-            background: #fff5f5;
-            color: var(--burgundy);
-            border: 1px solid rgba(128,7,7,0.2);
-        }
+        .alert-success { background: #f0faf4; color: #276749; border: 1px solid #b7e5c9; }
+        .alert-error { background: #fff5f5; color: var(--burgundy); border: 1px solid rgba(128,7,7,0.2); }
 
-        /* ─── ERROR BOX ─── */
         .error-box {
             max-width: 560px;
             margin: 6rem auto;
@@ -442,39 +414,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['brand_id'])) {
             border-radius: var(--card-radius);
             border: 1px solid rgba(128,7,7,0.08);
             box-shadow: 0 4px 24px rgba(128,7,7,0.07);
-            animation: fadeUp 0.6s ease both;
         }
-        .error-box h2 {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 2rem;
-            color: var(--burgundy);
-            margin-bottom: 0.7rem;
-        }
-        .error-box p {
-            color: var(--muted);
-            font-size: 0.95rem;
-            margin-bottom: 1.8rem;
-        }
-        .error-box a {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.7rem 1.8rem;
-            background: var(--burgundy);
-            color: white;
-            text-decoration: none;
-            border-radius: 50px;
-            font-size: 0.85rem;
-            font-weight: 500;
-            transition: var(--transition);
-        }
-        .error-box a:hover { background: var(--burgundy-dark); }
 
-        /* ─── FOOTER ─── */
         footer {
             background: var(--burgundy-dark);
             color: rgba(255,255,255,0.9);
             padding: 3.5rem 2rem 2rem;
+            margin-top: 4rem;
         }
         .footer-content {
             display: grid;
@@ -483,68 +429,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['brand_id'])) {
             max-width: 1200px;
             margin: 0 auto 2.5rem;
         }
-        .footer-section h2 {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 1.8rem;
-            font-weight: 700;
-            color: white;
-            margin-bottom: 0.8rem;
-        }
-        .footer-section h3 {
-            font-size: 0.7rem;
-            font-weight: 500;
-            letter-spacing: 0.25em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.45);
-            margin-bottom: 1.2rem;
-        }
-        .footer-section p {
-            font-size: 0.9rem;
-            line-height: 1.75;
-            color: rgba(255,255,255,0.6);
-        }
+        .footer-section h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; color: white; margin-bottom: 0.8rem; }
+        .footer-section h3 { font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: rgba(255,255,255,0.45); margin-bottom: 1.2rem; }
         .footer-section ul { list-style: none; display: flex; flex-direction: column; gap: 0.55rem; }
-        .footer-section ul li a {
-            text-decoration: none;
-            color: rgba(255,255,255,0.6);
-            font-size: 0.88rem;
-            transition: color 0.25s;
-        }
+        .footer-section ul li a { text-decoration: none; color: rgba(255,255,255,0.6); font-size: 0.88rem; transition: color 0.25s; }
         .footer-section ul li a:hover { color: white; }
-        .footer-divider {
-            max-width: 1200px;
-            margin: 0 auto 1.5rem;
-            height: 1px;
-            background: rgba(255,255,255,0.1);
-        }
-        .footer-bottom {
-            text-align: center;
-            font-size: 0.78rem;
-            color: rgba(255,255,255,0.3);
-            letter-spacing: 0.05em;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
+        .footer-bottom { text-align: center; font-size: 0.78rem; color: rgba(255,255,255,0.3); }
 
-        /* ─── ANIMATIONS ─── */
         @keyframes fadeUp {
             from { opacity: 0; transform: translateY(20px); }
             to   { opacity: 1; transform: translateY(0); }
         }
 
-        /* ─── RESPONSIVE ─── */
         @media (max-width: 860px) {
             .brand-hero { grid-template-columns: 1fr; text-align: center; }
             .brand-logo-frame { margin: 0 auto; }
             .brand-hero-actions { justify-content: center; }
-            .section-label { justify-content: center; }
             .brand-body { grid-template-columns: 1fr; }
             .form-card { position: static; }
-            .footer-content { grid-template-columns: 1fr 1fr; gap: 2rem; }
-        }
-        @media (max-width: 480px) {
-            .footer-content { grid-template-columns: 1fr; }
-            .brand-logo-frame { width: 120px; height: 120px; }
+            .footer-content { grid-template-columns: 1fr 1fr; }
         }
     </style>
 </head>
@@ -552,16 +455,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['brand_id'])) {
 
 <?php if ($brandFound): ?>
 
-    <!-- ─── BREADCRUMB ─── -->
     <nav class="breadcrumb">
-        <a href="index.php">Home</a>
+        <a href="index">Home</a>
         <span class="sep">/</span>
-        <a href="brands.php">Brands</a>
+        <a href="brands">Brands</a>
         <span class="sep">/</span>
         <span class="current"><?php echo $brandName; ?></span>
     </nav>
 
-    <!-- ─── BRAND HERO ─── -->
     <div class="brand-hero">
         <div class="brand-logo-frame">
             <?php if (!empty($brand['logo'])): ?>
@@ -585,6 +486,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['brand_id'])) {
                     </svg>
                 </a>
                 <?php endif; ?>
+                
                 <?php if ($totalReviews > 0): ?>
                 <div class="rating-badge">
                     <span class="stars-display">
@@ -604,12 +506,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['brand_id'])) {
 
     <div class="divider"><hr></div>
 
-    <!-- ─── BODY: ABOUT + REVIEWS | FORM ─── -->
     <div class="brand-body">
-
-        <!-- LEFT COLUMN -->
         <div>
-            <!-- About -->
             <div class="about-card" style="margin-bottom: 2rem;">
                 <div class="card-header">
                     <h2>About <?php echo $brandName; ?></h2>
@@ -619,15 +517,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['brand_id'])) {
                 </div>
             </div>
 
-            <!-- Reviews -->
             <div class="reviews-section">
-                <div class="card-header" style="padding-left:0; padding-right:0; border-bottom: 1px solid rgba(128,7,7,0.08); margin-bottom: 1.2rem;">
-                    <h2 style="font-family:'Cormorant Garamond',serif; font-size:1.4rem; font-weight:700; color:var(--charcoal);">
-                        Customer Reviews
-                        <?php if ($totalReviews > 0): ?>
-                            <span style="font-family:'DM Sans',sans-serif; font-size:0.8rem; font-weight:400; color:var(--muted); margin-left:0.6rem;"><?php echo $totalReviews; ?> total</span>
-                        <?php endif; ?>
-                    </h2>
+                <div class="card-header" style="padding-left:0; border-bottom: 1px solid rgba(128,7,7,0.08); margin-bottom: 1.2rem;">
+                    <h2>Customer Reviews</h2>
                 </div>
 
                 <?php if ($reviewResult->num_rows > 0): ?>
@@ -636,7 +528,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['brand_id'])) {
                             <div class="review-item">
                                 <div class="review-stars">
                                     <?php echo str_repeat('★', $rev['rating']) . str_repeat('☆', 5 - $rev['rating']); ?>
-                                    <span style="font-family:'DM Sans',sans-serif; font-size:0.75rem; color:var(--muted); margin-left:0.4rem;"><?php echo $rev['rating']; ?>/5</span>
                                 </div>
                                 <p class="review-text"><?php echo htmlspecialchars($rev['review']); ?></p>
                             </div>
@@ -650,90 +541,79 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['brand_id'])) {
             </div>
         </div>
 
-        <!-- RIGHT COLUMN: sticky form -->
         <div>
             <div class="form-card">
                 <div class="card-header">
                     <h2>Leave a Review</h2>
                 </div>
                 <div class="card-body">
-
-                    <?php if (isset($success_msg)): ?>
+                    <?php if ($success_msg): ?>
                         <div class="alert alert-success">✓ <?php echo $success_msg; ?></div>
                     <?php endif; ?>
-                    <?php if (!empty($error_message) && !$brandFound): ?>
+                    <?php if ($error_message): ?>
                         <div class="alert alert-error">⚠ <?php echo $error_message; ?></div>
                     <?php endif; ?>
 
-                    <form method="POST" action="brand-detail.php?id=<?php echo $brandId; ?>">
+                    <form method="POST" action="brand-detail?id=<?php echo $brandId; ?>">
                         <input type="hidden" name="brand_id" value="<?php echo $brandId; ?>">
-
                         <div class="form-group" style="margin-bottom:1rem;">
                             <label for="rating">Your Rating</label>
                             <select name="rating" id="rating" class="form-select" required>
                                 <option value="">Select a rating</option>
                                 <?php for ($i = 5; $i >= 1; $i--):?>
-                                    <option value="<?php echo $i; ?>"><?php echo str_repeat('★', $i) . str_repeat('☆', 5 - $i); ?> — <?php echo $i; ?> Star<?php echo $i > 1 ? 's' : ''; ?></option>
+                                    <option value="<?php echo $i; ?>"><?php echo str_repeat('★', $i); ?> — <?php echo $i; ?> Stars</option>
                                 <?php endfor; ?>
                             </select>
                         </div>
-
                         <div class="form-group" style="margin-bottom:1.2rem;">
                             <label for="review">Your Review</label>
-                            <textarea name="review" id="review" class="form-textarea" placeholder="Share your experience with this brand…" required></textarea>
+                            <textarea name="review" id="review" class="form-textarea" placeholder="Share your experience..." required></textarea>
                         </div>
-
                         <button type="submit" class="form-submit">Submit Review</button>
                     </form>
                 </div>
             </div>
         </div>
-
     </div>
 
 <?php else: ?>
-    <!-- ─── ERROR STATE ─── -->
     <div class="error-box">
         <h2>Brand Not Found</h2>
         <p><?php echo $error_message; ?></p>
-        <a href="brands.php">
-            ← Browse All Brands
-        </a>
+        <a href="brands">← Browse All Brands</a>
     </div>
 <?php endif; ?>
 
-<!-- ─── FOOTER ─── -->
+
+
 <footer>
     <div class="footer-content">
-        <div class="footer-section about">
+        <div class="footer-section">
             <h2>Closet Culture</h2>
-            <p>Your ultimate destination for Kenyan fashion, styling, and brand discovery.</p>
+            <p>Your ultimate destination for Kenyan fashion discovery.</p>
         </div>
-        <div class="footer-section links">
+        <div class="footer-section">
             <h3>Quick Links</h3>
             <ul>
-                <li><a href="addbrand.php">Submit Your Brand</a></li>
-                <li><a href="brands.php">Brands Directory</a></li>
-                <li><a href="contactus.php">Contact Us</a></li>
-                <li><a href="aboutus.php">About Us</a></li>
-                <li><a href="terms.php">Terms & Conditions</a></li>
-                <li><a href="privacypolicy.php">Privacy Policy</a></li>
-                <li><a href="faq.php">FAQs</a></li>
+                <li><a href="addbrand">Submit Brand</a></li>
+                <li><a href="brands">Directory</a></li>
+                <li><a href="contactus">Contact</a></li>
+                <li><a href="aboutus">About</a></li>
             </ul>
         </div>
-        <div class="footer-section follow-us">
+        <div class="footer-section">
             <h3>Follow Us</h3>
             <ul>
-                <li><a href="https://www.instagram.com/closetculturekenya/">Instagram</a></li>
-                <li><a href="https://www.pinterest.com/ClosetCulture/">Pinterest</a></li>
-                <li><a href="https://www.tiktok.com/@closetcultureke">TikTok</a></li>
+                <li><a href="#">Instagram</a></li>
+                <li><a href="#">TikTok</a></li>
             </ul>
         </div>
     </div>
-    <div class="footer-divider"></div>
-    <p class="footer-bottom">&copy; 2025 Closet Culture. All rights reserved.</p>
+    <p class="footer-bottom">&copy; 2026 Closet Culture. All rights reserved.</p>
 </footer>
 
-<?php $conn->close(); ?>
+<?php 
+$conn->close(); 
+?>
 </body>
 </html>

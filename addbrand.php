@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Insert brand with user_id
-    $sql = "INSERT INTO brands (name, description, website, logo, status, user_id) VALUES (?, ?, ?, ?, 'pending', ?)";
+    $sql = "INSERT INTO brands (name, description, website, logo, user_id) VALUES (?, ?, ?, ?, ?)";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("ssssi", $name, $description, $website, $logo_new_name, $user_id);
 

@@ -15,10 +15,10 @@ if ($isLoggedIn) {
     $userId = $_SESSION['user_id'];
 
     // 1. Fetch user data
-    $stmt = $conn->prepare("SELECT username, profile_picture, bio, subscription FROM users WHERE id = ?");
+    $stmt = $conn->prepare("SELECT username, profile_picture, bio FROM users WHERE id = ?");
     $stmt->bind_param("i", $userId);
     $stmt->execute();
-    $stmt->bind_result($username, $profilePicture, $bio, $subscription);
+    $stmt->bind_result($username, $profilePicture, $bio);
     $stmt->fetch();
     $stmt->close();
 
